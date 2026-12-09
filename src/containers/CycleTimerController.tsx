@@ -94,6 +94,21 @@ const CycleTimerContoller: FC = () => {
     setRunning(prev => !prev);
   };
 
+  useEffect(() => {
+    if (!running || !navigator.locks) return;
+
+    let releaseLock: (() => void) | null = null;
+    const lockPromise = new Promise<void>((resolve) => {
+      releaseLock = resolve;
+    });
+
+    navigator.locks.request('keep-timer-alive', () => lockPromise);
+
+    return () => {
+      releaseLock?.();
+    };
+  }, [running]);
+
   return (
     <CycleTimerContainer
       currentTime={cycleTimer.currentTime}
