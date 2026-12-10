@@ -43,18 +43,15 @@ const CycleTimerContoller: FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!running) return;
+
     const beforeUnloadHandler = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = true;
     };
 
-    if (cycleTimer.currentTime.current) {
-      window.addEventListener('beforeunload', beforeUnloadHandler);
-    }
-
-    return () => {
-      window.removeEventListener('beforeunload', beforeUnloadHandler);
-    };
+    window.addEventListener('beforeunload', beforeUnloadHandler);
+    return () => window.removeEventListener('beforeunload', beforeUnloadHandler);
   }, [running]);
 
   useEffect(() => {
