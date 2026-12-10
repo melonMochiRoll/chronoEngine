@@ -10,11 +10,7 @@ import { toHMS } from 'Utils/time';
 import { IWorkerToTimerData, TimerCode } from 'Utils/timer-worker';
 import { setItem } from 'Utils/localStorage';
 import useBeforeUnload from 'Hooks/useBeforeUnload';
-import alert01 from 'Assets/audios/Alert01.m4a';
 import useKeepAlive from 'Hooks/useKeepAlive';
-
-const alert = new Audio(alert01);
-alert.preload = 'auto';
 
 const CycleTimerContoller: FC = () => {
   const dispatch = useAppDispatch();
