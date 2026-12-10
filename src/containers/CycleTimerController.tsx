@@ -47,8 +47,13 @@ const CycleTimerContoller: FC = () => {
     };
   }, []);
 
+  const wakeUp = async () => {
+    await navigator.serviceWorker.ready;
+  };
+
   useEffect(() => {
     if (running && cycleTimer.currentTime.current <= 0) {
+      wakeUp();
       dispatch(openModal({
         code: ModalCode.AlertModal,
       }));
