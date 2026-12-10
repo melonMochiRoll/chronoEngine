@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import { toHMS } from 'Utils/time';
 import { IWorkerToTimerData, TimerCode } from 'Utils/timer-worker';
 import { setItem } from 'Utils/localStorage';
+import useBeforeUnload from 'Hooks/useBeforeUnload';
 
 const CycleTimerContoller: FC = () => {
   const dispatch = useAppDispatch();
@@ -17,6 +18,8 @@ const CycleTimerContoller: FC = () => {
   const pageTitleElement = document.getElementsByTagName('title')[0];
   const progress = getProgress(cycleTimer);
   const worker = useRef<Worker>();
+
+  useBeforeUnload(running);
 
   useEffect(() => {
     const workerHandler = ({ data }: { data: IWorkerToTimerData }) => {
@@ -41,18 +44,6 @@ const CycleTimerContoller: FC = () => {
       worker.current?.removeEventListener('message', workerHandler);
     };
   }, []);
-
-  useEffect(() => {
-    if (!running) return;
-
-    const beforeUnloadHandler = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = true;
-    };
-
-    window.addEventListener('beforeunload', beforeUnloadHandler);
-    return () => window.removeEventListener('beforeunload', beforeUnloadHandler);
-  }, [running]);
 
   useEffect(() => {
     if (running && cycleTimer.currentTime.current <= 0) {
