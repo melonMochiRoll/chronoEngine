@@ -10,6 +10,11 @@ import { toHMS } from 'Utils/time';
 import { IWorkerToTimerData, TimerCode } from 'Utils/timer-worker';
 import { setItem } from 'Utils/localStorage';
 import useBeforeUnload from 'Hooks/useBeforeUnload';
+import alert01 from 'Assets/audios/Alert01.m4a';
+import useKeepAlive from 'Hooks/useKeepAlive';
+
+const alert = new Audio(alert01);
+alert.preload = 'auto';
 
 const CycleTimerContoller: FC = () => {
   const dispatch = useAppDispatch();
@@ -20,6 +25,7 @@ const CycleTimerContoller: FC = () => {
   const worker = useRef<Worker>();
 
   useBeforeUnload(running);
+  useKeepAlive(running, 'keep-timer-alive');
 
   useEffect(() => {
     const workerHandler = ({ data }: { data: IWorkerToTimerData }) => {
@@ -81,21 +87,6 @@ const CycleTimerContoller: FC = () => {
     
     setRunning(prev => !prev);
   };
-
-  useEffect(() => {
-    if (!running || !navigator.locks) return;
-
-    let releaseLock: (() => void) | null = null;
-    const lockPromise = new Promise<void>((resolve) => {
-      releaseLock = resolve;
-    });
-
-    navigator.locks.request('keep-timer-alive', () => lockPromise);
-
-    return () => {
-      releaseLock?.();
-    };
-  }, [running]);
 
   return (
     <CycleTimerContainer
